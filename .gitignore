@@ -1,0 +1,22 @@
+# KiCad local state, backups and fabrication exports
+*.kicad_prl
+*-backups/
+*.bak
+*.bck
+*.lck
+~*
+_autosave-*
+fp-info-cache
+/layout/production/
+/layout/fabrication-toolkit-options.json
+
+/firmware/build/
+/firmware/sdk/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.env
+.env.*
