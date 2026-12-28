@@ -14,7 +14,10 @@ static unsigned read_pot(void)
 {
     unsigned sum = 0;
     for (unsigned i = 0; i < 16; ++i) {
-        ADC1->CR |= ADC_CR_ADSTART;
+        // Single conversion clears ADEN on this board.
+        ADC1->CR = ADC_CR_ADEN;
+        delay_us(10);
+        ADC1->CR = ADC_CR_ADSTART;
         while (!(ADC1->ISR & ADC_ISR_EOC)) {}
         sum += ADC1->DR;
     }
@@ -36,7 +39,6 @@ int main(void)
     delay_us(10);
     ADC1->SMPR = ADC_SMPR_SMP;
     ADC1->CHSELR = ADC_CHSELR_CHSEL0;
-    ADC1->CR |= ADC_CR_ADEN;
     delay_us(10000); // RV1 and C3 settle
 
     TIM1->ARR = PWM_PERIOD - 1;

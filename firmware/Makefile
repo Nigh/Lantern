@@ -3,8 +3,22 @@ CMSIS := sdk/Libraries/CMSIS
 DEVICE := $(CMSIS)/Device/PY32F0xx
 LD_SCRIPT := sdk/Libraries/LDScripts/py32f002ax5.ld
 
-.PHONY: all test
+export PATH := $(HOME)/Apps/gcc-arm/bin:$(HOME)/.local/bin:$(PATH)
+PYOCD ?= uvx pyocd@0.47.0
+PACK := sdk/Misc/Puya.PY32F0xx_DFP.1.1.7.pack
+
+.PHONY: all test flash flash-openocd
 all: build/lantern.bin
+
+flash: build/lantern.elf
+	$(PYOCD) load --pack $(PACK) -t py32f002ax5 -f 1000000 -e sector $<
+
+flash-openocd: build/lantern.bin build/loader.bin
+	openocd -f daplink.cfg -c "flash_lantern; shutdown"
+
+build/loader.bin: sdk/$(REV) | build
+	arm-none-eabi-objcopy -O binary -j PrgCode -j PrgData \
+		sdk/Misc/Flash/JLinkDevices/Puya/PY32/PY32F002A_24.FLM $@
 
 sdk/$(REV):
 	git init -q sdk
